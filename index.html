@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Turtle Island Command 3D - Multiplayer Co-op / PvP</title>
+    <title>Turtle Island Command 3D - Multiplayer PvP</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -22,7 +22,7 @@
         /* สไตล์สำหรับหน้า Main Menu */
         #main-menu {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background-image: url('https://images.unsplash.com/photo-1614729939124-032f0b56c9ce?q=80&w=2000&auto=format&fit=crop'); /* ภาพพื้นหลังเท่ๆ */
+            background-image: url('https://images.unsplash.com/photo-1614729939124-032f0b56c9ce?q=80&w=2000&auto=format&fit=crop'); 
             background-size: cover;
             background-position: center;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
@@ -127,17 +127,16 @@
     <div id="canvas-container"></div>
     <div id="selection-box"></div>
 
-    <!-- หน้า Main Menu ใหม่ -->
+    <!-- หน้า Main Menu -->
     <div id="main-menu">
         <div class="main-menu-content">
             <div class="main-title">Turtle Island</div>
-            <div class="sub-title">MULTIPLAYER COMMAND</div>
+            <div class="sub-title">MULTIPLAYER PVP</div>
             
             <button onclick="window.goToLogin()" class="btn-start">
                 <i class="fas fa-play mr-3"></i> START GAME
             </button>
 
-            <!-- ระบบจัดการเสียงในหน้าแรก -->
             <div class="volume-control-box">
                 <i class="fas fa-music text-gray-400 mr-2"></i>
                 <button class="vol-btn" onclick="window.changeVolume(-0.1)" title="ลดเสียง"><i class="fas fa-minus-circle"></i></button>
@@ -147,9 +146,9 @@
         </div>
     </div>
 
-    <!-- เปลี่ยน login-menu เป็นซ่อนไว้ก่อน (display: none) -->
+    <!-- หน้า Login / เข้าห้อง -->
     <div id="login-menu" class="overlay-panel" style="display: none;">
-        <div class="menu-title">Turtle Island<br/>Multiplayer Co-op</div>
+        <div class="menu-title">Turtle Island<br/>Multiplayer PvP</div>
         <div id="auth-form" class="flex flex-col items-center gap-4 bg-gray-900 p-8 rounded-2xl border border-gray-700 shadow-2xl w-full max-w-sm">
             <div class="w-full">
                 <label class="text-gray-400 text-sm mb-1 block">ชื่อผู้บัญชาการ</label>
@@ -174,6 +173,7 @@
         </div>
     </div>
 
+    <!-- หน้า Lobby จัดการทีม -->
     <div id="lobby-menu" class="overlay-panel" style="display: none;">
         <div class="menu-title text-3xl mb-4">ห้องปฏิบัติการ: <span id="display-room-id" class="text-blue-400 font-mono"></span></div>
         <div class="bg-gray-900 p-8 rounded-2xl border border-gray-700 shadow-2xl w-full max-w-2xl">
@@ -188,24 +188,6 @@
                 <div onclick="window.selectTeam('D')" id="team-D" class="team-box bg-yellow-600 text-black">Team D (เหลือง)</div>
             </div>
 
-            <div class="text-lg text-white mb-2 mt-4 hidden flex-col gap-2" id="host-settings-section">
-                <div class="flex items-center gap-2">
-                    <label class="w-32">โหมด AI (บอท):</label>
-                    <select id="bot-mode-select" class="bg-gray-800 text-white p-2 rounded flex-1" onchange="window.changeBotMode(this.value)">
-                        <option value="ENABLED" selected>มีบอท (PvE / PvPvE)</option>
-                        <option value="DISABLED">ไม่มีบอท (PvP ล้วน)</option>
-                    </select>
-                </div>
-                <div class="flex items-center gap-2" id="difficulty-wrapper">
-                    <label class="w-32">ความยากของ AI:</label>
-                    <select id="difficulty-select" class="bg-gray-800 text-white p-2 rounded flex-1" onchange="window.changeDifficulty(this.value)">
-                        <option value="EASY">ง่าย (Easy)</option>
-                        <option value="MEDIUM" selected>ปานกลาง (Medium)</option>
-                        <option value="HARD">ยาก (Hard)</option>
-                    </select>
-                </div>
-            </div>
-
             <div class="flex gap-4 mt-8">
                 <button id="ready-btn" onclick="window.toggleReady()" class="btn-primary flex-1 btn-success">พร้อมลุย! (Ready)</button>
                 <button id="start-game-btn" onclick="window.startMultiplayerGame()" class="btn-primary flex-1 hidden">เริ่มเกม (Host)</button>
@@ -214,13 +196,12 @@
         </div>
     </div>
 
+    <!-- หน้าต่าง UI ในเกม -->
     <div id="ui-layer" style="display: none;">
         <div id="top-bar" class="ui-panel" style="gap: 15px;">
             <div class="resource-item" title="เงิน"><i class="fas fa-coins text-yellow-400"></i><span id="money-display">20000</span></div>
             <div class="resource-item" title="พลังงานไฟฟ้า"><i class="fas fa-bolt text-blue-400"></i><span id="power-display">0 / 0</span></div>
-            <div id="wave-display-container" class="resource-item" title="ระลอกการบุก"><i class="fas fa-skull text-red-400"></i><span id="wave-display">-</span></div>
             
-            <!-- เพิ่มปุ่มจัดการเสียงในเกม -->
             <div class="resource-item" style="margin-left: auto; margin-right: 15px; display: flex; gap: 10px; align-items: center;">
                 <button onclick="window.changeVolume(-0.1)" class="hover:text-white text-gray-400 transition" title="ลดเสียง"><i class="fas fa-minus"></i></button>
                 <span id="game-volume-display" class="text-sm font-normal w-10 text-center">40%</span>
@@ -241,6 +222,7 @@
         </div>
     </div>
 
+    <!-- หน้าจบเกม -->
     <div id="game-over" class="overlay-panel" style="display:none;">
         <div class="text-5xl font-black tracking-widest mb-4" id="game-over-title" style="text-shadow: 0 0 20px rgba(0,0,0,0.5);">GAME OVER</div>
         <div class="text-2xl text-gray-300 mb-8" id="game-over-desc">จบเกม!</div>
@@ -279,23 +261,25 @@
     let selectedBuildingId = null;
     let baseDeployed = false;
     let gameStarted = false;
+    
+    // ตัวแปรสำหรับสร้างกำแพงแบบลากยาว
+    let isBuildingWallDrag = false;
+    let lastWallPos = null;
 
     const STARTING_MONEY = 20000;
-    const TEAM_COLORS = { 'A': 0xef4444, 'B': 0x3b82f6, 'C': 0x22c55e, 'D': 0xeab308, 'ENEMY': 0xb91c1c };
+    const TEAM_COLORS = { 'A': 0xef4444, 'B': 0x3b82f6, 'C': 0x22c55e, 'D': 0xeab308 };
     const SPAWN_POINTS = { 'A': { x: -300, z: -400 }, 'B': { x: 300, z: 400 }, 'C': { x: -300, z: 400 }, 'D': { x: 300, z: -400 } };
+    
     const BUILDINGS = {
         POWER_PLANT: { id: 'power_plant', name: 'ฐานไฟฟ้า', cost: 1000, powerProduce: 50, powerConsume: 0, radius: 6, color: 0x3b82f6, icon: 'fa-bolt', hp: 500, maxHp: 500 },
         REFINERY: { id: 'refinery', name: 'แท่นขุดน้ำมัน', cost: 1000, powerProduce: 0, powerConsume: 20, incomeRate: 10, radius: 8, color: 0xf59e0b, icon: 'fa-oil-well', hp: 800, maxHp: 800 },
+        BARRACKS: { id: 'barracks', name: 'ค่ายทหาร', cost: 500, powerProduce: 0, powerConsume: 10, radius: 7, color: 0x14b8a6, icon: 'fa-campground', hp: 600, maxHp: 600 },
         WAR_FACTORY: { id: 'war_factory', name: 'โรงงานรถถัง', cost: 3000, powerProduce: 0, powerConsume: 30, radius: 10, color: 0x6366f1, icon: 'fa-industry', hp: 1000, maxHp: 1000 },
         MISSILE_FACTORY: { id: 'missile_factory', name: 'โรงงานมิสไซล์', cost: 5000, powerProduce: 0, powerConsume: 40, radius: 10, color: 0x8b5cf6, icon: 'fa-rocket', hp: 1000, maxHp: 1000 },
-        TURRET: { id: 'turret', name: 'ป้อมปืน', cost: 500, powerProduce: 0, powerConsume: 10, attackRange: 40, damage: 15, fireRate: 60, radius: 3, color: 0xef4444, icon: 'fa-crosshairs', hp: 600, maxHp: 600 },
+        TURRET: { id: 'turret', name: 'ป้อมมิสไซล์', cost: 800, powerProduce: 0, powerConsume: 10, attackRange: 150, damage: 25, fireRate: 15, reloadTime: 180, maxAmmo: 6, radius: 4, color: 0xef4444, icon: 'fa-rocket', hp: 600, maxHp: 600 },
+        LASER_TURRET: { id: 'laser_turret', name: 'ป้อมเลเซอร์', cost: 1500, powerProduce: 0, powerConsume: 20, attackRange: 180, damage: 250, fireRate: 90, radius: 4, color: 0x38bdf8, icon: 'fa-tower-broadcast', hp: 800, maxHp: 800 },
+        WALL: { id: 'wall', name: 'กำแพง', cost: 5, powerProduce: 0, powerConsume: 0, radius: 8, color: 0x6b7280, icon: 'fa-cubes', hp: 800, maxHp: 800 }, // ปรับขนาดกำแพงให้ยาว 4 เท่า
         BASE: { id: 'base', name: 'ฐานแม่', cost: 0, powerProduce: 10, powerConsume: 0, radius: 10, color: 0x10b981, icon: 'fa-building-shield', hp: 1500, maxHp: 1500 }
-    };
-
-    const DIFFICULTY_SETTINGS = {
-        EASY: { maxEnemies: 20, spawnInterval: 180 },
-        MEDIUM: { maxEnemies: 40, spawnInterval: 90 },
-        HARD: { maxEnemies: 100, spawnInterval: 36 }
     };
 
     let scene, camera, renderer, raycaster, mouse, turtleShell, entitiesGroup, placementGhostMesh, trees = [];
@@ -310,7 +294,6 @@
     function generateId() { return Math.random().toString(36).substr(2, 9); }
     function showLoginError(msg) { document.getElementById('login-error').textContent = msg; }
 
-    // --- ระบบควบคุมหน้าจอและเสียง ---
     let currentVolume = 0.4;
     const bgMusic = document.getElementById('bg-music');
     bgMusic.volume = currentVolume;
@@ -318,7 +301,6 @@
     window.goToLogin = () => {
         document.getElementById('main-menu').style.display = 'none';
         document.getElementById('login-menu').style.display = 'flex';
-        // พยายามเล่นเพลงเมื่อผู้เล่นมีการคลิก (Interaction)
         if (bgMusic.paused) {
             bgMusic.play().catch(e => console.log("Autoplay blocked."));
             document.getElementById('music-icon').className = 'fas fa-music text-pink-400';
@@ -354,7 +336,7 @@
     window.toggleMusic = () => {
         const icon = document.getElementById('music-icon');
         if (bgMusic.paused) {
-            if (currentVolume === 0) window.changeVolume(0.4); // ถ้าเสียงเป็น 0 ให้กลับมาดังระดับนึง
+            if (currentVolume === 0) window.changeVolume(0.4); 
             bgMusic.play();
             icon.className = 'fas fa-music text-pink-400';
         } else {
@@ -373,8 +355,6 @@
             await set(ref(db, `rooms/${rId}`), { 
                 status: 'waiting', 
                 host: currentUser.uid, 
-                difficulty: 'MEDIUM', 
-                botMode: 'ENABLED', 
                 players: { [currentUser.uid]: myPlayerInfo } 
             });
             currentRoomId = rId; loginMenu.style.display = 'none'; lobbyMenu.style.display = 'flex';
@@ -428,18 +408,6 @@
         });
     }
 
-    window.changeDifficulty = async (val) => {
-        if (myPlayerInfo.isHost) {
-            update(ref(db, `rooms/${currentRoomId}`), { difficulty: val }).catch(e=>{});
-        }
-    };
-
-    window.changeBotMode = async (val) => {
-        if (myPlayerInfo.isHost) {
-            update(ref(db, `rooms/${currentRoomId}`), { botMode: val }).catch(e=>{});
-        }
-    };
-
     window.selectTeam = async (teamStr) => {
         if (roomData && roomData.status !== 'waiting') return;
         myPlayerInfo.team = teamStr;
@@ -482,20 +450,6 @@
 
         document.querySelectorAll('.team-box').forEach(el => el.classList.remove('selected'));
         if (myPlayerInfo.team) document.getElementById(`team-${myPlayerInfo.team}`).classList.add('selected');
-
-        if (myPlayerInfo.isHost) {
-            document.getElementById('host-settings-section').classList.remove('hidden');
-            document.getElementById('host-settings-section').classList.add('flex');
-            
-            if (roomData.difficulty) document.getElementById('difficulty-select').value = roomData.difficulty;
-            if (roomData.botMode) {
-                document.getElementById('bot-mode-select').value = roomData.botMode;
-                document.getElementById('difficulty-wrapper').style.display = roomData.botMode === 'DISABLED' ? 'none' : 'flex';
-            }
-        } else {
-            document.getElementById('host-settings-section').classList.add('hidden');
-            document.getElementById('host-settings-section').classList.remove('flex');
-        }
 
         const readyBtn = document.getElementById('ready-btn');
         readyBtn.textContent = myPlayerInfo.ready ? 'ยกเลิกพร้อม (Unready)' : 'พร้อมลุย! (Ready)';
@@ -548,20 +502,42 @@
             if (pState.money >= bInfo.cost) {
                 pState.money -= bInfo.cost;
                 const id = generateId();
-                gameState.entities[id] = { id, owner: cmd.uid, team: pState.team, type: 'building', bType: cmd.bType, x: cmd.x, y: getShellY(cmd.x, cmd.z), z: cmd.z, hp: bInfo.hp, maxHp: bInfo.hp, radius: bInfo.radius, cooldown: 0, rotationY: 0 };
-                pushEvent({ type: 'explosion', x: cmd.x, y: getShellY(cmd.x, cmd.z), z: cmd.z, color: 0x9ca3af });
+                
+                gameState.entities[id] = { 
+                    id, owner: cmd.uid, team: pState.team, type: 'building', bType: cmd.bType, 
+                    x: cmd.x, y: getShellY(cmd.x, cmd.z), z: cmd.z, hp: bInfo.hp, maxHp: bInfo.hp, 
+                    radius: bInfo.radius, cooldown: 0, rotationY: 0, 
+                    ammo: bInfo.maxAmmo || 0, reloadCooldown: 0,
+                    attackRange: bInfo.attackRange || 0, damage: bInfo.damage || 0, fireRate: bInfo.fireRate || 0
+                };
+                if (cmd.bType !== 'WALL') {
+                    pushEvent({ type: 'explosion', x: cmd.x, y: getShellY(cmd.x, cmd.z), z: cmd.z, color: 0x9ca3af });
+                }
             }
         }
         else if (cmd.type === 'PRODUCE') {
             const factory = gameState.entities[cmd.factoryId];
             if (factory && factory.owner === cmd.uid) {
                 const isMissile = factory.bType === 'MISSILE_FACTORY';
-                const cost = isMissile ? 1000 : 500;
+                const isBarracks = factory.bType === 'BARRACKS';
+                
+                let cost = 500;
+                let unitType = 'tank';
+                let hp = 200, speed = 0.5, dmg = 15, range = 40, fireRate = 40, rad = 6;
+                
+                if (isMissile) {
+                    cost = 1000; unitType = 'missile_tank';
+                    hp = 150; speed = 0.3; dmg = 100; range = 200; fireRate = 120; rad = 12;
+                } else if (isBarracks) {
+                    cost = 50; unitType = 'soldier';
+                    hp = 50; speed = 0.4; dmg = 5; range = 30; fireRate = 20; rad = 3;
+                }
+                
                 if (pState.money >= cost && pState.powerProduced >= pState.powerConsumed) {
                     pState.money -= cost;
                     const id = generateId(); const angle = Math.random() * Math.PI*2; const dist = factory.radius + 5;
                     const x = factory.x + Math.cos(angle)*dist; const z = factory.z + Math.sin(angle)*dist;
-                    gameState.entities[id] = { id, owner: cmd.uid, team: pState.team, type: isMissile ? 'missile_tank' : 'tank', x, y: getShellY(x, z), z, hp: isMissile?150:200, maxHp: isMissile?150:200, speed: isMissile?0.3:0.5, damage: isMissile?50:15, attackRange: isMissile?200:40, fireRate: isMissile?120:40, cooldown: 0, radius: isMissile?6:3, targetPos: null, explicitTargetId: null, rotationY: 0 };
+                    gameState.entities[id] = { id, owner: cmd.uid, team: pState.team, type: unitType, x, y: getShellY(x, z), z, hp: hp, maxHp: hp, speed: speed, damage: dmg, attackRange: range, fireRate: fireRate, cooldown: 0, radius: rad, targetPos: null, explicitTargetId: null, rotationY: 0 };
                     pushEvent({ type: 'explosion', x, y: getShellY(x, z), z, color: 0x22c55e });
                 }
             }
@@ -570,6 +546,7 @@
             const ent = gameState.entities[cmd.entityId];
             if (ent && ent.owner === cmd.uid) {
                 const bInfo = BUILDINGS[ent.bType];
+                // คืนเงินครึ่งราคา (กำแพงราคา 5 จะคืน floor(2.5) = 2)
                 if (bInfo) pState.money += Math.floor(bInfo.cost / 2);
                 ent.hp = 0; pushEvent({ type: 'explosion', x: ent.x, y: ent.y, z: ent.z, color: 0xfbbf24 });
             }
@@ -606,114 +583,6 @@
         });
     }
 
-    function spawnEnemyBaseHost() {
-        // คำนวณหาจุดกึ่งกลางของฐานผู้เล่นทั้งหมด
-        let totalX = 0, totalZ = 0, count = 0;
-        if (roomData && roomData.players) {
-            Object.values(roomData.players).forEach(p => {
-                const sp = SPAWN_POINTS[p.team];
-                if (sp) {
-                    totalX += sp.x;
-                    totalZ += sp.z;
-                    count++;
-                }
-            });
-        }
-        
-        let avgX = count > 0 ? totalX / count : 0;
-        let avgZ = count > 0 ? totalZ / count : 0;
-        
-        // หากผู้เล่นอยู่กระจายกันจนสมดุลตรงกลางเป๊ะๆ ให้บังคับฝั่งตรงข้ามเป็นทิศเหนือ
-        if (Math.abs(avgX) < 10 && Math.abs(avgZ) < 10) {
-            avgZ = 1; 
-        }
-        
-        // หาทิศทางตรงกันข้าม (Opposite side)
-        let oppX = -avgX;
-        let oppZ = -avgZ;
-        let dist = Math.sqrt(oppX * oppX + oppZ * oppZ);
-        
-        // กำหนดระยะห่างของฐานบอทให้อยู่ใกล้ขอบเกาะ
-        let targetRadius = 600; 
-        let centerX = (oppX / dist) * targetRadius;
-        let centerZ = (oppZ / dist) * targetRadius;
-
-        // สร้างจุดเกิดฐานบอท 3 ฐานให้อยู่ใกล้ๆ กันเป็นกลุ่มก้อน (ระยะห่าง 120 หน่วย)
-        let clusterDist = 120;
-        let angleToCenter = Math.atan2(centerZ, centerX);
-        
-        let rawLocations = [
-            { x: centerX, z: centerZ }, // ฐานตรงกลาง
-            { x: centerX + Math.cos(angleToCenter + Math.PI/2) * clusterDist, z: centerZ + Math.sin(angleToCenter + Math.PI/2) * clusterDist }, // ซ้าย
-            { x: centerX + Math.cos(angleToCenter - Math.PI/2) * clusterDist, z: centerZ + Math.sin(angleToCenter - Math.PI/2) * clusterDist }  // ขวา
-        ];
-
-        // ป้องกันไม่ให้ฐานตกขอบแมป (รัศมีเกาะคือ 800 ขยับให้เหลือไม่เกิน 650)
-        const baseLocations = rawLocations.map(loc => {
-            let d = Math.sqrt(loc.x * loc.x + loc.z * loc.z);
-            if (d > 650) {
-                return { x: (loc.x / d) * 650, z: (loc.z / d) * 650 };
-            }
-            return loc;
-        });
-        
-        baseLocations.forEach((loc) => {
-            const baseX = loc.x; const baseZ = loc.z; const baseY = getShellY(baseX, baseZ);
-            if (baseY <= 0) return;
-
-            const baseId = generateId();
-            gameState.entities[baseId] = {
-                id: baseId, owner: 'AI', team: 'ENEMY', type: 'enemy_base', bType: 'BASE',
-                x: baseX, y: baseY, z: baseZ, hp: 4000, maxHp: 4000, radius: 10, isMainBase: true
-            };
-
-            const types = ['POWER_PLANT', 'REFINERY', 'WAR_FACTORY', 'POWER_PLANT', 'REFINERY', 'WAR_FACTORY', 'POWER_PLANT', 'REFINERY'];
-            types.forEach((type, i) => {
-                const angle = (i / types.length) * Math.PI * 2;
-                const dist = 35 + Math.random() * 15;
-                const x = baseX + Math.cos(angle) * dist; const z = baseZ + Math.sin(angle) * dist;
-                const bInfo = BUILDINGS[type];
-                const id = generateId();
-                gameState.entities[id] = { id, owner: 'AI', team: 'ENEMY', type: 'enemy_building', bType: type, x, y: getShellY(x, z), z, hp: bInfo.hp, maxHp: bInfo.maxHp, radius: bInfo.radius, cooldown: 0 };
-            });
-
-            const numTurrets = 11;
-            for(let i = 0; i < numTurrets; i++) {
-                const angle = (i / numTurrets) * Math.PI * 2;
-                const dist = 65 + Math.random() * 15; 
-                const x = baseX + Math.cos(angle) * dist; const z = baseZ + Math.sin(angle) * dist;
-                const bInfo = BUILDINGS['TURRET'];
-                const id = generateId();
-                gameState.entities[id] = { id, owner: 'AI', team: 'ENEMY', type: 'enemy_building', bType: 'TURRET', x, y: getShellY(x, z), z, hp: bInfo.hp, maxHp: bInfo.maxHp, radius: bInfo.radius, cooldown: 0, attackRange: bInfo.attackRange, damage: bInfo.damage, fireRate: bInfo.fireRate };
-            }
-        });
-    }
-
-    function spawnEnemyHost() {
-        const enemyBases = Object.values(gameState.entities).filter(e => e.type === 'enemy_base' && e.hp > 0);
-        if (enemyBases.length === 0) return; 
-
-        const randomBase = enemyBases[Math.floor(Math.random() * enemyBases.length)];
-        const isBossWave = gameState.waveCount % 10 === 0;
-        const scale = isBossWave ? 1 : 0.5; 
-        const maxHp = isBossWave ? 160 : 80; 
-
-        const angle = Math.random() * Math.PI * 2;
-        const dist = 90 + Math.random() * 20; 
-        const x = randomBase.x + Math.cos(angle) * dist;
-        const z = randomBase.z + Math.sin(angle) * dist;
-        const y = getShellY(x, z);
-
-        if (y <= 0) return;
-
-        const id = generateId();
-        gameState.entities[id] = {
-            id, owner: 'AI', team: 'ENEMY', type: 'enemy',
-            x, y, z, hp: maxHp, maxHp, radius: 3.5 * scale, scale: scale,
-            speed: 0.2 + Math.random() * 0.1, damage: 5, attackRange: 8 * scale, attackCooldown: 0, maxCooldown: 60, rotationY: 0
-        };
-    }
-
     function runHostLogic() {
         gameState.frameCount++;
         
@@ -729,145 +598,117 @@
             });
         }
 
-        let playerBasesCount = 0; 
-        Object.values(gameState.entities).forEach(e => {
-            if (e.hp > 0 && e.team !== 'ENEMY' && (e.type === 'mcv' || e.bType === 'BASE')) {
-                playerBasesCount++;
-            }
-        });
-
-        if (gameState.botMode === 'ENABLED' && playerBasesCount > 0) {
-            gameState.waveTimer++;
-            const activeFrames = 60 * 60; 
-            const restFrames = 30 * 60;   
-            const targetFrames = gameState.isWaveActive ? activeFrames : restFrames;
-            
-            if (gameState.waveTimer >= targetFrames) {
-                gameState.waveTimer = 0;
-                gameState.isWaveActive = !gameState.isWaveActive; 
-                gameState.enemiesSpawnedThisWave = 0; 
-                
-                if (gameState.isWaveActive) {
-                    gameState.waveCount++;
-                    if (gameState.waveCount % 10 === 0) {
-                        pushEvent({ type: 'floatingText', text: `BOSS WAVE ${gameState.waveCount}!`, color: '#ef4444', x: 0, y: 150, z: 0 });
-                    }
-                }
-            }
-
-            if (gameState.isWaveActive) {
-                const diffSet = DIFFICULTY_SETTINGS[gameState.difficulty || 'MEDIUM'];
-                if (gameState.enemiesSpawnedThisWave < diffSet.maxEnemies) {
-                    if (gameState.waveTimer % diffSet.spawnInterval === 0) {
-                        spawnEnemyHost();
-                        gameState.enemiesSpawnedThisWave++;
-                    }
-                }
-            }
-        }
-
         let basesPerTeam = {};
 
         Object.values(gameState.entities).forEach(e => {
             if (e.hp <= 0) return;
-            if (e.type === 'mcv' || (e.type === 'building' && e.bType === 'BASE') || e.type === 'enemy_base') {
+            if (e.type === 'mcv' || (e.type === 'building' && e.bType === 'BASE')) {
                 basesPerTeam[e.team] = (basesPerTeam[e.team] || 0) + 1;
             }
 
-            const isPowerOk = e.team === 'ENEMY' ? true : (gameState.players[e.owner]?.powerProduced >= gameState.players[e.owner]?.powerConsumed);
+            const isPowerOk = gameState.players[e.owner]?.powerProduced >= gameState.players[e.owner]?.powerConsumed;
 
-            if (e.type === 'enemy') {
-                if (e.attackCooldown > 0) e.attackCooldown--;
-
-                let target = null;
-                let minD = Infinity;
+            if ((e.type === 'tank' || e.type === 'missile_tank' || e.type === 'soldier') || ((e.bType === 'TURRET' || e.bType === 'LASER_TURRET') && isPowerOk)) {
                 
-                Object.values(gameState.entities).forEach(b => {
-                    if (b.hp > 0 && b.team !== 'ENEMY') {
-                        let d = Math.sqrt(Math.pow(e.x - b.x, 2) + Math.pow(e.z - b.z, 2));
-                        if (d < minD) { minD = d; target = b; }
-                    }
-                });
-
-                if (target) {
-                    let dx = target.x - e.x; let dz = target.z - e.z;
-                    let dist = Math.sqrt(dx*dx + dz*dz);
-
-                    if (dist > e.attackRange) {
-                        let vx = (dx / dist) * e.speed; let vz = (dz / dist) * e.speed;
-                        
-                        let repX = 0, repZ = 0;
-                        Object.values(gameState.entities).forEach(otherE => {
-                            if (otherE.type === 'enemy' && e.id !== otherE.id) {
-                                let diffX = e.x - otherE.x; let diffZ = e.z - otherE.z;
-                                let diffDist = Math.sqrt(diffX*diffX + diffZ*diffZ);
-                                if (diffDist === 0) { diffX = Math.random() - 0.5; diffZ = Math.random() - 0.5; diffDist = 0.1; }
-                                let minDist = e.radius + otherE.radius + 1;
-                                if (diffDist < minDist) {
-                                    let force = (minDist - diffDist) / minDist;
-                                    repX += (diffX / diffDist) * force * e.speed * 1.5;
-                                    repZ += (diffZ / diffDist) * force * e.speed * 1.5;
-                                }
-                            }
-                        });
-                        
-                        e.x += vx + repX; e.z += vz + repZ;
-                        e.y = getShellY(e.x, e.z); 
-                        e.rotationY = Math.atan2(dx, dz);
-                    } else {
-                        if (e.attackCooldown <= 0) {
-                            target.hp -= e.damage;
-                            e.attackCooldown = e.maxCooldown;
-                            pushEvent({ type: 'laser', x1: e.x, y1: e.y + 4, z1: e.z, x2: target.x, y2: target.y + 4, z2: target.z, color: 0xff0000 }); 
-                        }
-                    }
-                }
-                return; 
-            }
-
-            if ((e.type === 'tank' || e.type === 'missile_tank') || ((e.bType === 'TURRET') && isPowerOk)) {
+                if (e.reloadCooldown > 0) e.reloadCooldown--;
                 if (e.cooldown > 0) e.cooldown--;
 
                 let target = e.explicitTargetId ? gameState.entities[e.explicitTargetId] : null;
                 const getDist = (a, b) => Math.sqrt((a.x-b.x)**2 + (a.z-b.z)**2);
+                
+                let currentAttackRange = e.attackRange || BUILDINGS[e.bType]?.attackRange || 40;
 
-                if (!target || target.hp <= 0 || getDist(e, target) > e.attackRange * 1.5) {
+                if (!target || target.hp <= 0 || getDist(e, target) > currentAttackRange * 1.5) {
                     target = null;
-                    let minD = e.attackRange, minRange = (e.type === 'missile_tank') ? 80 : 0;
+                    let minD = currentAttackRange;
+                    // ปรับระยะการยิงขั้นต่ำให้ป้อมสามารถยิงรถถังที่เข้ามาประชิดตัวได้
+                    let minRange = (e.type === 'missile_tank') ? 40 : ((e.bType === 'TURRET' || e.bType === 'LASER_TURRET') ? 10 : 0);
+                    let targetIsUnit = false;
+
                     Object.values(gameState.entities).forEach(other => {
-                        if (other.hp > 0 && other.team !== e.team) {
+                        if (other.hp > 0 && other.team !== e.team && other.type !== 'projectile') {
                             let d = getDist(e, other);
-                            if (d < minD && d >= minRange) { minD = d; target = other; }
+                            if (d < minD && d >= minRange) { 
+                                let isOtherUnit = (other.type === 'tank' || other.type === 'missile_tank' || other.type === 'soldier');
+                                
+                                // ระบบจัดความสำคัญ: ให้ความสำคัญกับ Unit (รถถัง/ทหาร) มากกว่าสิ่งก่อสร้าง
+                                if (isOtherUnit && !targetIsUnit) {
+                                    targetIsUnit = true; // ล็อกเป้าหมายว่าเจอ Unit แล้ว
+                                    minD = d; // เริ่มนับระยะใกล้สุดเฉพาะของ Unit
+                                    target = other;
+                                } else if (isOtherUnit === targetIsUnit && d < minD) {
+                                    // ถ้ายูนิตประเภทเดียวกันให้เทียบระยะทาง
+                                    minD = d; 
+                                    target = other; 
+                                }
+                            }
                         }
                     });
                 }
 
                 if (target) {
                     e.rotationY = Math.atan2(target.x - e.x, target.z - e.z);
-                    if (e.cooldown <= 0) {
-                        e.cooldown = e.fireRate;
-                        if (e.type === 'missile_tank') {
+                    if (e.cooldown <= 0 && (!e.reloadCooldown || e.reloadCooldown <= 0)) {
+                        
+                        let isMissileWeapon = (e.type === 'missile_tank' || e.bType === 'TURRET');
+
+                        if (isMissileWeapon) {
                             const pId = generateId();
-                            gameState.projectiles[pId] = { id: pId, startX: e.x, startY: e.y + 6, startZ: e.z, targetId: target.id, damage: e.damage, progress: 0, speed: 1 / Math.max(60, getDist(e, target) * 2), arcHeight: Math.min(200, getDist(e, target) * 0.8) };
-                            pushEvent({ type: 'sound', name: 'missile' });
-                        } else {
-                            target.hp -= e.damage;
-                            let laserY = e.type === 'tank' ? e.y + 4 : e.y + 8;
-                            let targetY = target.type === 'enemy' ? target.y + 4 : target.y + 2;
-                            pushEvent({ type: 'laser', x1: e.x, y1: laserY, z1: e.z, x2: target.x, y2: targetY, z2: target.z, color: e.team==='ENEMY'?0xff0000:(e.bType==='TURRET'?0xffff00:0x38bdf8) });
-                            if (e.type === 'tank') pushEvent({ type: 'sound', name: 'laser' });
+                            let dmg = e.bType === 'TURRET' ? BUILDINGS.TURRET.damage : e.damage;
                             
-                            if(target.hp <= 0 && target.team === 'ENEMY' && e.team !== 'ENEMY') {
-                                if (target.type === 'enemy') gameState.players[e.owner].money += 40;
-                                else gameState.players[e.owner].money += 100;
+                            let startY = e.y + (e.bType === 'TURRET' ? 12 : 15);
+                            let startX = e.x;
+                            let startZ = e.z;
+                            
+                            if (e.bType === 'TURRET') {
+                                e.ammo = (e.ammo === undefined) ? BUILDINGS.TURRET.maxAmmo : e.ammo;
+                                
+                                // หาตำแหน่งปล่อยจากท่อ (0-5)
+                                let idx = BUILDINGS.TURRET.maxAmmo - e.ammo; 
+                                let offsetX = ((idx % 3) - 1) * 1.8;
+                                let offsetY = (idx < 3) ? 1 : -1;
+                                
+                                // หมุน offset ไปตามมุมของป้อม
+                                let cos = Math.cos(e.rotationY);
+                                let sin = Math.sin(e.rotationY);
+                                startX += (offsetX * cos);
+                                startZ -= (offsetX * sin);
+                                startY += offsetY;
+
+                                e.ammo--;
+                                e.cooldown = BUILDINGS.TURRET.fireRate; // ยิงรัวนัดต่อไป
+                                if (e.ammo <= 0) {
+                                    e.reloadCooldown = BUILDINGS.TURRET.reloadTime; // พัก reload ยาวเมื่อหมดแม็ก
+                                    e.ammo = BUILDINGS.TURRET.maxAmmo;
+                                }
+                            } else {
+                                e.cooldown = e.fireRate;
                             }
+
+                            // ส่ง owner ไปกับ projectile เพื่อเอาไว้แจกเงิน
+                            gameState.projectiles[pId] = { id: pId, owner: e.owner, startX: startX, startY: startY, startZ: startZ, targetId: target.id, damage: dmg, progress: 0, speed: 1 / Math.max(40, getDist({x:startX, z:startZ}, target) * 1.5), arcHeight: Math.min(150, getDist({x:startX, z:startZ}, target) * 0.6) };
+                            pushEvent({ type: 'sound', name: 'missile' });
+                            
+                        } else {
+                            target.hp -= (e.damage || BUILDINGS[e.bType]?.damage || 15);
+                            let laserY = e.type === 'tank' ? e.y + 5 : (e.type === 'soldier' ? e.y + 3 : (e.bType === 'LASER_TURRET' ? e.y + 15 : e.y + 8));
+                            let targetY = target.y + 4;
+                            let lColor = e.bType === 'LASER_TURRET' ? 0xff0055 : 0x38bdf8;
+                            
+                            pushEvent({ type: 'laser', x1: e.x, y1: laserY, z1: e.z, x2: target.x, y2: targetY, z2: target.z, color: lColor });
+                            pushEvent({ type: 'sound', name: 'laser' });
+                            
+                            if(target.hp <= 0 && target.type !== 'projectile') {
+                                gameState.players[e.owner].money += 50; 
+                            }
+                            e.cooldown = e.fireRate || BUILDINGS[e.bType]?.fireRate || 40;
                         }
                     }
                 } else {
-                    if (e.bType === 'TURRET') e.rotationY = Math.sin(gameState.frameCount*0.02)*Math.PI/2;
+                    if (e.bType === 'TURRET' || e.bType === 'LASER_TURRET') e.rotationY = Math.sin(gameState.frameCount*0.02)*Math.PI/2;
                 }
 
-                if ((e.type === 'tank' || e.type === 'missile_tank') && e.targetPos) {
+                if ((e.type === 'tank' || e.type === 'missile_tank' || e.type === 'soldier') && e.targetPos) {
                     let dx = e.targetPos.x - e.x, dz = e.targetPos.z - e.z;
                     let dist = Math.sqrt(dx*dx + dz*dz);
                     let stopDist = e.explicitTargetId ? (e.attackRange * 0.8) : 1;
@@ -877,11 +718,11 @@
                         
                         let repX = 0, repZ = 0;
                         Object.values(gameState.entities).forEach(otherT => {
-                            if ((otherT.type === 'tank' || otherT.type === 'missile_tank') && e.id !== otherT.id) {
+                            if ((otherT.type === 'tank' || otherT.type === 'missile_tank' || otherT.type === 'soldier') && e.id !== otherT.id) {
                                 let diffX = e.x - otherT.x; let diffZ = e.z - otherT.z;
                                 let diffDist = Math.sqrt(diffX*diffX + diffZ*diffZ);
                                 if (diffDist === 0) { diffX = Math.random() - 0.5; diffZ = Math.random() - 0.5; diffDist = 0.1; }
-                                let minDist = e.radius + otherT.radius + 1.5;
+                                let minDist = e.radius + otherT.radius + 0.5;
                                 if (diffDist < minDist) {
                                     let force = (minDist - diffDist) / minDist;
                                     repX += (diffX / diffDist) * force * e.speed * 1.5;
@@ -907,6 +748,12 @@
             if (proj.progress >= 1) {
                 target.hp -= proj.damage;
                 pushEvent({ type: 'explosion', x: target.x, y: target.y, z: target.z, color: 0xf97316 });
+                
+                // แจกเงินให้กับผู้ที่ยิงมิสไซล์ถ้ายิงเป้าแตก
+                if(target.hp <= 0 && target.type !== 'projectile' && proj.owner && gameState.players[proj.owner]) {
+                    gameState.players[proj.owner].money += 50; 
+                }
+
                 delete gameState.projectiles[pId];
             }
         });
@@ -914,11 +761,7 @@
         Object.keys(gameState.entities).forEach(id => {
             const e = gameState.entities[id];
             if (e.hp <= 0) {
-                pushEvent({ type: 'explosion', x: e.x, y: e.y, z: e.z, color: e.team === 'ENEMY' ? 0xffffff : 0xef4444 });
-                if (e.type === 'enemy_base') {
-                    Object.values(gameState.players).forEach(p => p.money += 2000);
-                    pushEvent({ type: 'floatingText', text: '+2000', color: '#fbbf24', x: e.x, y: e.y+20, z: e.z });
-                }
+                pushEvent({ type: 'explosion', x: e.x, y: e.y, z: e.z, color: 0xef4444 });
                 delete gameState.entities[id];
             }
         });
@@ -930,24 +773,14 @@
                 }
             });
 
-            let activePlayerTeams = Object.keys(basesPerTeam).filter(t => t !== 'ENEMY');
+            let activePlayerTeams = Object.keys(basesPerTeam);
             
-            if (gameState.botMode === 'ENABLED') {
-                if (activePlayerTeams.length === 0) {
-                    gameState.isGameOver = true;
-                    gameState.winnerTeam = 'ENEMY';
-                } else if (!basesPerTeam['ENEMY']) {
-                    gameState.isGameOver = true;
-                    gameState.winnerTeam = 'PLAYERS';
-                }
-            } else {
-                if (activePlayerTeams.length <= 1 && Object.keys(roomData.players).length > 1) {
-                    gameState.isGameOver = true;
-                    gameState.winnerTeam = activePlayerTeams[0] || 'DRAW';
-                } else if (activePlayerTeams.length === 0 && Object.keys(roomData.players).length === 1) {
-                     gameState.isGameOver = true;
-                     gameState.winnerTeam = 'DRAW';
-                }
+            if (activePlayerTeams.length <= 1 && Object.keys(roomData.players).length > 1) {
+                gameState.isGameOver = true;
+                gameState.winnerTeam = activePlayerTeams[0] || 'DRAW';
+            } else if (activePlayerTeams.length === 0 && Object.keys(roomData.players).length === 1) {
+                 gameState.isGameOver = true;
+                 gameState.winnerTeam = 'DRAW';
             }
         }
 
@@ -1005,8 +838,8 @@
         container.addEventListener('wheel', (e) => {
             if(!gameStarted) return; 
             e.preventDefault();
-            camera.zoom += e.deltaY * -0.001;
-            camera.zoom = Math.max(0.15, Math.min(camera.zoom, 8)); 
+            camera.zoom += e.deltaY * -0.002; 
+            camera.zoom = Math.max(1.0, Math.min(camera.zoom, 15)); 
             camera.updateProjectionMatrix();
         }, { passive: false });
     }
@@ -1101,6 +934,17 @@
         group.add(lightL);
         group.add(lightR);
 
+        const propellerGroup = new THREE.Group();
+        propellerGroup.position.set(0, 8.5, -2);
+        const bladeGeo = new THREE.BoxGeometry(8, 0.3, 1);
+        const blade1 = new THREE.Mesh(bladeGeo, new THREE.MeshLambertMaterial({color: 0x9ca3af}));
+        const blade2 = new THREE.Mesh(bladeGeo, new THREE.MeshLambertMaterial({color: 0x9ca3af}));
+        blade2.rotation.y = Math.PI / 2;
+        const pCenter = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.5, 16), new THREE.MeshLambertMaterial({color: 0xef4444}));
+        propellerGroup.add(blade1, blade2, pCenter);
+        group.add(propellerGroup);
+        group.userData.propeller = propellerGroup;
+
         const ringGeo = new THREE.RingGeometry(8, 8.5, 16);
         const ringMat = new THREE.MeshBasicMaterial({ color: 0x22c55e, side: THREE.DoubleSide });
         const ring = new THREE.Mesh(ringGeo, ringMat);
@@ -1115,19 +959,56 @@
         return group;
     }
 
-    function createBuildingMesh(bType, teamStr = 'A', isEnemy = false) {
+    function createSoldierMesh(teamStr) {
+        const group = new THREE.Group();
+        const teamColor = TEAM_COLORS[teamStr] || 0xffffff;
+        const mat = new THREE.MeshLambertMaterial({ color: teamColor });
+        
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 2, 8), mat);
+        body.position.y = 1;
+        body.castShadow = true;
+        group.add(body);
+        
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.6, 8, 8), new THREE.MeshLambertMaterial({color: 0xffccaa}));
+        head.position.y = 2.5;
+        head.castShadow = true;
+        group.add(head);
+        
+        const gun = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 2), new THREE.MeshLambertMaterial({color: 0x333333}));
+        gun.position.set(0.6, 1.5, 0.8);
+        group.add(gun);
+        
+        const ringGeo = new THREE.RingGeometry(1.5, 2, 16);
+        const ringMat = new THREE.MeshBasicMaterial({ color: 0x22c55e, side: THREE.DoubleSide });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.x = Math.PI / 2; 
+        ring.position.y = 0.1; 
+        ring.visible = false;
+        group.add(ring);
+        group.userData.selectionRing = ring;
+
+        const hpBar = createHealthBar(50);
+        hpBar.position.y = 4;
+        hpBar.scale.set(0.5, 0.5, 0.5); 
+        group.add(hpBar);
+        
+        group.scale.set(2, 2, 2); 
+        return group;
+    }
+
+    function createBuildingMesh(bType, teamStr = 'A') {
         const group = new THREE.Group();
         const info = BUILDINGS[bType] || BUILDINGS['BASE'];
-        const teamColor = isEnemy ? 0xb91c1c : (TEAM_COLORS[teamStr] || 0x9ca3af);
+        const teamColor = TEAM_COLORS[teamStr] || 0x9ca3af;
         
-        const mainMat = new THREE.MeshLambertMaterial({ color: isEnemy ? 0x374151 : 0x475569 }); 
+        const mainMat = new THREE.MeshLambertMaterial({ color: 0x475569 }); 
         const accentMat = new THREE.MeshLambertMaterial({ color: teamColor }); 
-        const towerMat = new THREE.MeshLambertMaterial({ color: isEnemy ? 0x4b5563 : 0x9ca3af }); 
+        const towerMat = new THREE.MeshLambertMaterial({ color: 0x9ca3af }); 
 
         if (bType === 'BASE') {
-            const baseMat = new THREE.MeshLambertMaterial({ color: isEnemy ? 0x111827 : 0x374151 }); 
-            const antennaMat = new THREE.MeshLambertMaterial({ color: isEnemy ? 0x4b5563 : 0x9ca3af }); 
-            const glowMat = new THREE.MeshBasicMaterial({ color: isEnemy ? 0xef4444 : teamColor });
+            const baseMat = new THREE.MeshLambertMaterial({ color: 0x374151 }); 
+            const antennaMat = new THREE.MeshLambertMaterial({ color: 0x9ca3af }); 
+            const glowMat = new THREE.MeshBasicMaterial({ color: teamColor });
 
             const mainGeo = new THREE.BoxGeometry(20, 10, 20);
             const mainBuilding = new THREE.Mesh(mainGeo, baseMat);
@@ -1145,6 +1026,17 @@
             const mainAntenna = new THREE.Mesh(mainAntennaGeo, antennaMat);
             mainAntenna.position.set(0, 15, 0); mainAntenna.castShadow = true; group.add(mainAntenna);
 
+            const propellerGroup = new THREE.Group();
+            propellerGroup.position.set(0, 31, 0);
+            const bladeGeo = new THREE.BoxGeometry(16, 0.5, 2);
+            const blade1 = new THREE.Mesh(bladeGeo, accentMat);
+            const blade2 = new THREE.Mesh(bladeGeo, accentMat);
+            blade2.rotation.y = Math.PI / 2;
+            const pCenter = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 1, 16), glowMat);
+            propellerGroup.add(blade1, blade2, pCenter);
+            group.add(propellerGroup);
+            group.userData.propeller = propellerGroup;
+
             const panelGeoX = new THREE.BoxGeometry(18, 2, 1);
             const panelGeoZ = new THREE.BoxGeometry(1, 2, 18);
             const panelFront = new THREE.Mesh(panelGeoX, glowMat); panelFront.position.set(0, 6, 10.1); group.add(panelFront);
@@ -1158,21 +1050,40 @@
             const fenceBack = new THREE.Mesh(fenceGeoX, baseMat); fenceBack.position.set(0, 2, -15); fenceBack.castShadow = true; group.add(fenceBack);
             const fenceLeft = new THREE.Mesh(fenceGeoZ, baseMat); fenceLeft.position.set(-15, 2, 0); fenceLeft.castShadow = true; group.add(fenceLeft);
             const fenceRight = new THREE.Mesh(fenceGeoZ, baseMat); fenceRight.position.set(15, 2, 0); fenceRight.castShadow = true; group.add(fenceRight);
+            
         } else if (bType === 'POWER_PLANT') {
-            const whiteMat = new THREE.MeshLambertMaterial({ color: isEnemy ? 0x6b7280 : 0xffffff }); 
+            const whiteMat = new THREE.MeshLambertMaterial({ color: 0xffffff }); 
             const redMat = new THREE.MeshLambertMaterial({ color: 0xdc2626 }); 
+            const fanMat = new THREE.MeshLambertMaterial({ color: 0x1f2937 });
 
             const mainBuildingGeo = new THREE.BoxGeometry(16, 8, 10);
             const mainBuilding = new THREE.Mesh(mainBuildingGeo, whiteMat);
             mainBuilding.position.set(0, 4, 2); mainBuilding.castShadow = true; mainBuilding.receiveShadow = true;
             group.add(mainBuilding);
 
+            const fanHousingGeo = new THREE.BoxGeometry(8, 8, 1.5);
+            const fanHousing = new THREE.Mesh(fanHousingGeo, new THREE.MeshLambertMaterial({ color: 0x4b5563 }));
+            fanHousing.position.set(-2, 4, 7);
+            group.add(fanHousing);
+
+            const fanGroup = new THREE.Group();
+            fanGroup.position.set(-2, 4, 7.8);
+            const bladeGeo = new THREE.BoxGeometry(7, 1.2, 0.2);
+            const blade1 = new THREE.Mesh(bladeGeo, fanMat);
+            const blade2 = new THREE.Mesh(bladeGeo, fanMat);
+            blade2.rotation.z = Math.PI / 2;
+            const fanCenter = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.5, 16), fanMat);
+            fanCenter.rotation.x = Math.PI / 2;
+            fanGroup.add(blade1, blade2, fanCenter);
+            group.add(fanGroup);
+            group.userData.fan = fanGroup;
+
             const sideBuildingGeo = new THREE.BoxGeometry(6, 6, 8);
             const sideBuilding = new THREE.Mesh(sideBuildingGeo, whiteMat);
             sideBuilding.position.set(11, 3, 2); sideBuilding.castShadow = true; group.add(sideBuilding);
 
             const chimneyGeo = new THREE.CylinderGeometry(2.5, 3, 25, 16);
-            const chimneyMat = new THREE.MeshLambertMaterial({ color: isEnemy ? 0x4b5563 : 0xe5e7eb }); 
+            const chimneyMat = new THREE.MeshLambertMaterial({ color: 0xe5e7eb }); 
             const chimney1 = new THREE.Mesh(chimneyGeo, chimneyMat); chimney1.position.set(-6, 12.5, -4); chimney1.castShadow = true; group.add(chimney1);
             const chimney2 = new THREE.Mesh(chimneyGeo, chimneyMat); chimney2.position.set(4, 12.5, -4); chimney2.castShadow = true; group.add(chimney2);
 
@@ -1184,19 +1095,14 @@
                 const top2_r = new THREE.Mesh(topGeo, redMat); top2_r.position.set(4, 28, -4); group.add(top2_r);
             }
 
-            const trussGeo = new THREE.BoxGeometry(14, 1, 1);
-            const trussMat = new THREE.MeshLambertMaterial({ color: 0x4b5563 }); 
-            for(let y=8; y<=20; y+=4) {
-                const truss = new THREE.Mesh(trussGeo, trussMat); truss.position.set(-1, y, -4); group.add(truss);
-            }
-
             const coreGeo = new THREE.SphereGeometry(3.5, 8, 8);
-            const coreMat = new THREE.MeshBasicMaterial({ color: isEnemy ? 0xef4444 : teamColor, transparent: true, opacity: 0.8, wireframe: true });
+            const coreMat = new THREE.MeshBasicMaterial({ color: teamColor, transparent: true, opacity: 0.8, wireframe: true });
             const core = new THREE.Mesh(coreGeo, coreMat);
             core.position.set(-1, 10, -4); 
             group.add(core);
             group.userData.elecCore = core;
             group.userData.chimneyTops = [ { position: new THREE.Vector3(-6, 30, -4) }, { position: new THREE.Vector3(4, 30, -4) } ];
+            
         } else if (bType === 'REFINERY') {
             const baseGeo = new THREE.BoxGeometry(18, 6, 12);
             const baseMesh = new THREE.Mesh(baseGeo, mainMat);
@@ -1223,112 +1129,198 @@
             const chimneyTop2 = new THREE.Mesh(chimneyTopGeo, accentMat); chimneyTop2.position.set(-8, 19, 3); group.add(chimneyTop2);
 
             group.userData.chimneyTops = [chimneyTop1, chimneyTop2];
+            
+        } else if (bType === 'BARRACKS') {
+            const baseMat = new THREE.MeshLambertMaterial({ color: 0x4b5563 });
+            const roofMat = new THREE.MeshLambertMaterial({ color: teamColor });
+            
+            const floor = new THREE.Mesh(new THREE.BoxGeometry(16, 1, 16), baseMat);
+            floor.position.y = 0.5;
+            group.add(floor);
+            
+            const tentGeo = new THREE.CylinderGeometry(6, 6, 14, 16, 1, false, 0, Math.PI);
+            const tent = new THREE.Mesh(tentGeo, roofMat);
+            tent.rotation.z = Math.PI / 2;
+            tent.position.y = 1;
+            tent.castShadow = true;
+            group.add(tent);
+            
+            const doorGeo = new THREE.BoxGeometry(4, 4, 1);
+            const door = new THREE.Mesh(doorGeo, new THREE.MeshLambertMaterial({color: 0x111111}));
+            door.position.set(0, 2, 6);
+            group.add(door);
+
         } else if (bType === 'WAR_FACTORY') {
-            const baseGeo = new THREE.BoxGeometry(20, 10, 20);
+            const baseGeo = new THREE.BoxGeometry(22, 10, 22);
             const baseMesh = new THREE.Mesh(baseGeo, mainMat);
             baseMesh.position.y = 5; baseMesh.castShadow = true; group.add(baseMesh);
-            
-            const doorGeo = new THREE.BoxGeometry(8, 6, 21);
+
+            const roofGeo = new THREE.CylinderGeometry(14, 14, 22, 3);
+            const roof = new THREE.Mesh(roofGeo, accentMat);
+            roof.rotation.z = Math.PI / 2;
+            roof.rotation.x = Math.PI;
+            roof.position.y = 13.5;
+            roof.castShadow = true;
+            group.add(roof);
+
+            const doorGeo = new THREE.BoxGeometry(8, 6, 23);
             const doorMat = new THREE.MeshLambertMaterial({ color: 0x111827 });
             const door = new THREE.Mesh(doorGeo, doorMat);
             door.position.set(0, 3, 0); group.add(door);
+
+            const tankGeo = new THREE.CylinderGeometry(3, 3, 10, 16);
+            const tank1 = new THREE.Mesh(tankGeo, towerMat); tank1.position.set(-12, 5, -5); group.add(tank1);
+            const tank2 = new THREE.Mesh(tankGeo, towerMat); tank2.position.set(-12, 5, 5); group.add(tank2);
+
+            const craneBaseGeo = new THREE.CylinderGeometry(1.5, 1.5, 12, 8);
+            const craneBase = new THREE.Mesh(craneBaseGeo, new THREE.MeshLambertMaterial({color: 0xf59e0b}));
+            craneBase.position.set(8, 6, 8); group.add(craneBase);
+            const craneArmGeo = new THREE.BoxGeometry(2, 2, 15);
+            const craneArm = new THREE.Mesh(craneArmGeo, new THREE.MeshLambertMaterial({color: 0xf59e0b}));
+            craneArm.position.set(4, 12, 8); group.add(craneArm);
+
         } else if (bType === 'MISSILE_FACTORY') {
-            const baseGeo = new THREE.BoxGeometry(20, 10, 20);
+            const baseGeo = new THREE.BoxGeometry(24, 12, 16);
             const baseMesh = new THREE.Mesh(baseGeo, mainMat);
-            baseMesh.position.y = 5; baseMesh.castShadow = true; group.add(baseMesh);
-            
-            const doorGeo = new THREE.BoxGeometry(8, 6, 21);
+            baseMesh.position.set(0, 6, -3); baseMesh.castShadow = true; group.add(baseMesh);
+
+            const doorGeo = new THREE.BoxGeometry(8, 6, 17);
             const doorMat = new THREE.MeshLambertMaterial({ color: 0x111827 });
             const door = new THREE.Mesh(doorGeo, doorMat);
-            door.position.set(0, 3, 0); group.add(door);
+            door.position.set(0, 3, -3); group.add(door);
 
-            const padGeo = new THREE.BoxGeometry(12, 2, 12);
+            const dishGeo = new THREE.SphereGeometry(5, 16, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+            const dish = new THREE.Mesh(dishGeo, towerMat);
+            dish.position.set(-6, 13, -3);
+            dish.rotation.x = Math.PI / 4;
+            dish.rotation.z = -Math.PI / 4;
+            group.add(dish);
+            const dishBase = new THREE.Mesh(new THREE.CylinderGeometry(1, 2, 4, 8), towerMat);
+            dishBase.position.set(-6, 12, -3); group.add(dishBase);
+
+            const padGeo = new THREE.BoxGeometry(14, 2, 14);
             const pad = new THREE.Mesh(padGeo, towerMat);
-            pad.position.set(0, 11, 0); group.add(pad);
+            pad.position.set(0, 1, 8); group.add(pad);
 
-            const rocketGeo = new THREE.CylinderGeometry(1.5, 1.5, 9, 8);
-            const rocketMat = new THREE.MeshLambertMaterial({ color: accentMat.color });
-            const rocket = new THREE.Mesh(rocketGeo, rocketMat);
-            rocket.position.set(0, 16.5, 0); group.add(rocket);
+            const towerSupportGeo = new THREE.BoxGeometry(2, 18, 2);
+            const supportL = new THREE.Mesh(towerSupportGeo, accentMat); supportL.position.set(-4, 9, 8); group.add(supportL);
+            const supportR = new THREE.Mesh(towerSupportGeo, accentMat); supportR.position.set(4, 9, 8); group.add(supportR);
+
+            const rocketGroup = new THREE.Group();
+            const rBody = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 12, 16), new THREE.MeshLambertMaterial({color: 0xffffff}));
+            const rTip = new THREE.Mesh(new THREE.ConeGeometry(1.8, 4, 16), new THREE.MeshLambertMaterial({color: accentMat.color}));
+            rTip.position.y = 8;
+            const rFinGeo = new THREE.BoxGeometry(0.2, 4, 5);
+            const rFin1 = new THREE.Mesh(rFinGeo, new THREE.MeshLambertMaterial({color: accentMat.color})); rFin1.position.y = -4;
+            const rFin2 = new THREE.Mesh(rFinGeo, new THREE.MeshLambertMaterial({color: accentMat.color})); rFin2.position.y = -4; rFin2.rotation.y = Math.PI/2;
+            rocketGroup.add(rBody, rTip, rFin1, rFin2);
+            rocketGroup.position.set(0, 8, 8); 
+            group.add(rocketGroup);
+
         } else if (bType === 'TURRET') {
             const baseGeo = new THREE.CylinderGeometry(3, 4, 6, 16);
             const baseMesh = new THREE.Mesh(baseGeo, mainMat);
             baseMesh.position.y = 3; baseMesh.castShadow = true; group.add(baseMesh);
             
             const headGroup = new THREE.Group();
-            headGroup.position.y = 7;
-            const headGeo = new THREE.BoxGeometry(4, 3, 4);
+            headGroup.position.y = 8;
+            
+            const headGeo = new THREE.BoxGeometry(6, 4, 5);
             const headMesh = new THREE.Mesh(headGeo, mainMat);
+            headMesh.castShadow = true;
             headGroup.add(headMesh);
             
-            const barrelGeo = new THREE.BoxGeometry(1, 1, 6);
-            const barrelMat = new THREE.MeshLambertMaterial({ color: 0x1f2937 });
-            const barrel = new THREE.Mesh(barrelGeo, barrelMat);
-            barrel.position.z = 3; 
-            headGroup.add(barrel);
+            const tubesGroup = new THREE.Group();
+            const tubeGeo = new THREE.CylinderGeometry(0.6, 0.6, 6, 8);
+            tubeGeo.rotateX(Math.PI / 2);
+            const tubeMat = new THREE.MeshLambertMaterial({ color: 0x1f2937 });
+            
+            const positions = [
+                [-1.8, 1, 1], [0, 1, 1], [1.8, 1, 1],
+                [-1.8, -1, 1], [0, -1, 1], [1.8, -1, 1]
+            ];
+            
+            const rocketGeo = new THREE.ConeGeometry(0.5, 2, 8);
+            rocketGeo.rotateX(Math.PI / 2);
+            const rocketMat = new THREE.MeshLambertMaterial({ color: 0xef4444 });
+            
+            const rocketMeshes = [];
+
+            positions.forEach(pos => {
+                const tube = new THREE.Mesh(tubeGeo, tubeMat);
+                tube.position.set(...pos);
+                tube.castShadow = true;
+                tubesGroup.add(tube);
+                
+                const rocket = new THREE.Mesh(rocketGeo, rocketMat);
+                rocket.position.set(pos[0], pos[1], pos[2] + 2); 
+                tubesGroup.add(rocket);
+                rocketMeshes.push(rocket);
+            });
+            tubesGroup.position.z = 1.5;
+            headGroup.add(tubesGroup);
             
             group.add(headGroup);
             group.userData.head = headGroup; 
+            group.userData.rockets = rocketMeshes; 
+        } else if (bType === 'LASER_TURRET') {
+            const baseGeo = new THREE.CylinderGeometry(4, 5, 4, 16);
+            const baseMesh = new THREE.Mesh(baseGeo, mainMat);
+            baseMesh.position.y = 2; baseMesh.castShadow = true; group.add(baseMesh);
+
+            const pillarGeo = new THREE.CylinderGeometry(1.5, 2.5, 10, 8);
+            const pillarMesh = new THREE.Mesh(pillarGeo, towerMat);
+            pillarMesh.position.y = 9; pillarMesh.castShadow = true; group.add(pillarMesh);
+
+            const headGroup = new THREE.Group();
+            headGroup.position.y = 15;
+
+            const coreGeo = new THREE.SphereGeometry(2.5, 16, 16);
+            const coreMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+            const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+            headGroup.add(coreMesh);
+
+            const ringGeo = new THREE.TorusGeometry(3.5, 0.4, 8, 24);
+            const ringMesh = new THREE.Mesh(ringGeo, new THREE.MeshLambertMaterial({color: 0xffffff}));
+            ringMesh.rotation.x = Math.PI / 2;
+            headGroup.add(ringMesh);
+            group.userData.laserRing = ringMesh;
+
+            const barrelGeo = new THREE.CylinderGeometry(0.5, 0.8, 8, 8);
+            barrelGeo.rotateX(Math.PI / 2);
+            const barrelMesh = new THREE.Mesh(barrelGeo, mainMat);
+            barrelMesh.position.set(0, 0, 4);
+            headGroup.add(barrelMesh);
+
+            group.add(headGroup);
+            group.userData.head = headGroup;
+            group.userData.laserCore = coreMesh;
+        } else if (bType === 'WALL') {
+            // โมเดลสำหรับกำแพงขนาดใหญ่ขึ้น 4 เท่า (16x16)
+            const wallGeo = new THREE.BoxGeometry(16, 8, 16);
+            const wallMat = new THREE.MeshLambertMaterial({ color: 0x6b7280 }); 
+            const wallMesh = new THREE.Mesh(wallGeo, wallMat);
+            wallMesh.position.y = 4;
+            wallMesh.castShadow = true;
+            wallMesh.receiveShadow = true;
+            group.add(wallMesh);
+            
+            // เพิ่มหนามข้างบนกำแพงให้กระจายทั่วบล็อกใหญ่
+            const spikeGeo = new THREE.ConeGeometry(1.5, 4, 4);
+            const spikeMat = new THREE.MeshLambertMaterial({ color: 0x4b5563 });
+            const positions = [
+                [-6, 8, -6], [0, 8, -6], [6, 8, -6],
+                [-6, 8, 0],  [0, 8, 0],  [6, 8, 0],
+                [-6, 8, 6],  [0, 8, 6],  [6, 8, 6]
+            ];
+            positions.forEach(pos => {
+                const s = new THREE.Mesh(spikeGeo, spikeMat);
+                s.position.set(...pos);
+                group.add(s);
+            });
         }
 
         const hpBar = createHealthBar(info.hp); hpBar.position.y = info.radius + 12; group.add(hpBar);
-        return group;
-    }
-
-    function createEnemyMesh(scale = 1, maxHp = 80) {
-        const group = new THREE.Group();
-        const bodyMat = new THREE.MeshLambertMaterial({ color: 0x7f1d1d }); 
-        const stingerMat = new THREE.MeshLambertMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.5 }); 
-        const gunMat = new THREE.MeshLambertMaterial({ color: 0x111 }); 
-
-        const mainBodyGeo = new THREE.BoxGeometry(6 * scale, 3 * scale, 8 * scale);
-        const mainBody = new THREE.Mesh(mainBodyGeo, bodyMat);
-        mainBody.position.y = 2.5 * scale; mainBody.castShadow = true; group.add(mainBody);
-
-        const tailSegmentGeo = new THREE.BoxGeometry(3 * scale, 2.5 * scale, 3 * scale);
-        let currentTailPos = new THREE.Vector3(0, 3 * scale, 3 * scale); 
-        let currentTailRotX = 0;
-
-        for(let i=0; i<4; i++) {
-            const tailSegment = new THREE.Mesh(tailSegmentGeo, bodyMat);
-            tailSegment.position.copy(currentTailPos);
-            tailSegment.rotation.x = currentTailRotX;
-            tailSegment.castShadow = true; group.add(tailSegment);
-            currentTailRotX -= Math.PI / 8; 
-            currentTailPos.y += Math.sin(Math.abs(currentTailRotX)) * 2 * scale;
-            currentTailPos.z += Math.cos(currentTailRotX) * 2 * scale;
-        }
-
-        const stingerGeo = new THREE.ConeGeometry(1.5 * scale, 4 * scale, 8);
-        const stinger = new THREE.Mesh(stingerGeo, stingerMat);
-        stinger.position.copy(currentTailPos); 
-        stinger.rotation.x = Math.PI / 2 + currentTailRotX; 
-        stinger.castShadow = true; group.add(stinger);
-
-        const legGeo = new THREE.CylinderGeometry(0.6 * scale, 0.6 * scale, 5 * scale);
-        const legs = [];
-        for(let i=0; i<3; i++) {
-            const zPos = (i - 1) * 2.5 * scale;
-            const legL = new THREE.Mesh(legGeo, bodyMat);
-            legL.position.set(-3.5 * scale, 1.5 * scale, zPos); legL.rotation.z = Math.PI / 3; group.add(legL); legs.push(legL);
-            const legR = new THREE.Mesh(legGeo, bodyMat);
-            legR.position.set(3.5 * scale, 1.5 * scale, zPos); legR.rotation.z = -Math.PI / 3; group.add(legR); legs.push(legR);
-        }
-        group.userData.legs = legs; 
-
-        const turretGeo = new THREE.BoxGeometry(4 * scale, 2 * scale, 4 * scale);
-        const turret = new THREE.Mesh(turretGeo, bodyMat);
-        turret.position.set(0, 4.5 * scale, -1 * scale); group.add(turret);
-
-        const cannonGeo = new THREE.CylinderGeometry(0.5 * scale, 0.5 * scale, 5 * scale);
-        const cannonL = new THREE.Mesh(cannonGeo, gunMat); cannonL.position.set(-1.2 * scale, 0, 2.5 * scale); cannonL.rotation.x = Math.PI / 2; turret.add(cannonL);
-        const cannonR = new THREE.Mesh(cannonGeo, gunMat); cannonR.position.set(1.2 * scale, 0, 2.5 * scale); cannonR.rotation.x = Math.PI / 2; turret.add(cannonR);
-
-        const hpBar = createHealthBar(maxHp);
-        hpBar.position.y = 10 * scale; 
-        hpBar.scale.set(scale, scale, scale); 
-        group.add(hpBar);
-
         return group;
     }
 
@@ -1423,8 +1415,10 @@
 
         const hpBar = createHealthBar(type === 'missile' ? 150 : 200);
         hpBar.position.y = type === 'missile' ? 12 : 5; 
+        hpBar.scale.set(0.5, 0.5, 0.5); 
         group.add(hpBar);
 
+        group.scale.set(2, 2, 2); 
         return group;
     }
 
@@ -1433,7 +1427,6 @@
         if (audioCtx.state === 'suspended') audioCtx.resume();
         uiLayer.style.display = 'block';
         
-        // เล่นเพลงพื้นหลังมันๆ เมื่อเข้าหน้าเกมส์
         const bgMusic = document.getElementById('bg-music');
         bgMusic.volume = 0.4;
         bgMusic.play().catch(e => console.log("Autoplay บล็อกโดยเบราว์เซอร์ กรุณากดปุ่มเปิดเพลงด้วยตนเอง"));
@@ -1447,23 +1440,12 @@
         createBuildMenu();
 
         if (myPlayerInfo.isHost) {
-            gameState.waveCount = 1;
-            gameState.waveTimer = 0;
-            gameState.isWaveActive = true;
-            gameState.enemiesSpawnedThisWave = 0;
-            gameState.difficulty = roomData.difficulty || 'MEDIUM';
-            gameState.botMode = roomData.botMode || 'ENABLED';
-
             Object.entries(roomData.players).forEach(([uid, p]) => {
                 gameState.players[uid] = { money: STARTING_MONEY, powerProduced: 0, powerConsumed: 0, team: p.team, name: p.name };
                 const sp = SPAWN_POINTS[p.team] || {x: 0, z: 0}; 
                 const id = generateId();
                 gameState.entities[id] = { id, owner: uid, team: p.team, type: 'mcv', bType: 'BASE', x: sp.x, y: Math.max(0, getShellY(sp.x, sp.z)), z: sp.z, hp: 1500, maxHp: 1500, radius: 6, rotationY: 0 };
             });
-
-            if (gameState.botMode === 'ENABLED') {
-                spawnEnemyBaseHost();
-            }
             
             set(ref(db, `rooms/${currentRoomId}/state`), gameState);
 
@@ -1495,25 +1477,7 @@
                         document.getElementById('build-menu').classList.remove('active');
                         document.getElementById('status-message').textContent = "คลิกที่รถฐาน (MCV) ทรงสี่เหลี่ยม เพื่อกางฐานแม่";
                     }
-
-                    if (latestState.botMode === 'DISABLED') {
-                        document.getElementById('wave-display-container').style.display = 'none';
-                    } else if (latestState.isWaveActive !== undefined) {
-                        document.getElementById('wave-display-container').style.display = 'flex';
-                        const activeFrames = 60 * 60; 
-                        const restFrames = 30 * 60;   
-                        const targetFrames = latestState.isWaveActive ? activeFrames : restFrames;
-                        
-                        let remainingSeconds = Math.max(0, Math.ceil((targetFrames - latestState.waveTimer) / 60));
-                        let timeString = `${Math.floor(remainingSeconds / 60)}:${(remainingSeconds % 60).toString().padStart(2, '0')}`;
-                        
-                        let waveStatus = latestState.isWaveActive 
-                            ? `<span class="text-red-400">บุก (Wave ${latestState.waveCount}) | ${timeString}</span>` 
-                            : `<span class="text-green-400">พักเตรียมตัว | ${timeString}</span>`;
-                        document.getElementById('wave-display').innerHTML = waveStatus;
-                    }
-
-                    // --- เช็คว่าทีมของตัวเองแพ้หรือยัง (ฐานแม่แตก) ---
+                    
                     let myTeamAlive = false;
                     Object.values(latestState.entities || {}).forEach(e => {
                         if (e.team === myPlayerInfo.team && (e.type === 'mcv' || (e.type === 'building' && e.bType === 'BASE'))) {
@@ -1530,26 +1494,14 @@
                 }
 
                 if (latestState.isGameOver) {
-                    if (latestState.botMode === 'DISABLED') {
-                        if (latestState.winnerTeam && latestState.winnerTeam !== 'DRAW') {
-                             document.getElementById('game-over-title').textContent = (latestState.winnerTeam === myPlayerInfo.team) ? "VICTORY!" : "DEFEAT";
-                             document.getElementById('game-over-title').style.color = (latestState.winnerTeam === myPlayerInfo.team) ? "#10b981" : "#ef4444";
-                             document.getElementById('game-over-desc').textContent = (latestState.winnerTeam === myPlayerInfo.team) ? "ทีมของคุณเป็นผู้รอดชีวิตคนสุดท้าย" : "ฐานแม่ของคุณถูกทำลาย";
-                        } else {
-                             document.getElementById('game-over-title').textContent = "GAME OVER";
-                             document.getElementById('game-over-title').style.color = "#ef4444";
-                             document.getElementById('game-over-desc').textContent = "ไม่มีผู้รอดชีวิต";
-                        }
+                    if (latestState.winnerTeam && latestState.winnerTeam !== 'DRAW') {
+                         document.getElementById('game-over-title').textContent = (latestState.winnerTeam === myPlayerInfo.team) ? "VICTORY!" : "DEFEAT";
+                         document.getElementById('game-over-title').style.color = (latestState.winnerTeam === myPlayerInfo.team) ? "#10b981" : "#ef4444";
+                         document.getElementById('game-over-desc').textContent = (latestState.winnerTeam === myPlayerInfo.team) ? "ทีมของคุณเป็นผู้รอดชีวิตคนสุดท้าย" : "ฐานแม่ของคุณถูกทำลาย";
                     } else {
-                        if (latestState.winnerTeam === 'PLAYERS') {
-                            document.getElementById('game-over-title').textContent = "VICTORY!";
-                            document.getElementById('game-over-title').style.color = "#10b981";
-                            document.getElementById('game-over-desc').textContent = "พวกเราทำลายฐานศัตรูทั้งหมดสำเร็จ!";
-                        } else {
-                            document.getElementById('game-over-title').textContent = "DEFEAT";
-                            document.getElementById('game-over-title').style.color = "#ef4444";
-                            document.getElementById('game-over-desc').textContent = "ฐานแม่ของทีมคุณถูกทำลาย";
-                        }
+                         document.getElementById('game-over-title').textContent = "GAME OVER";
+                         document.getElementById('game-over-title').style.color = "#ef4444";
+                         document.getElementById('game-over-desc').textContent = "ไม่มีผู้รอดชีวิต";
                     }
                     gameOverScreen.style.display = 'flex';
                 }
@@ -1572,14 +1524,24 @@
         if (selectedBuildingId === key) { cancelPlacement(); return; }
         if (myMoney >= BUILDINGS[key].cost) {
             selectedBuildingId = key;
-            document.getElementById('status-message').textContent = `เลือกพื้นที่วาง ${BUILDINGS[key].name}`;
+            
+            // อัปเดตข้อความเมื่อเลือกสร้างกำแพง
+            if (key === 'WALL') {
+                document.getElementById('status-message').textContent = `คลิกค้างแล้วลากเมาส์เพื่อสร้าง ${BUILDINGS[key].name} ยาวๆ`;
+            } else {
+                document.getElementById('status-message').textContent = `เลือกพื้นที่วาง ${BUILDINGS[key].name}`;
+            }
+            
             placementGhostMesh.scale.set(BUILDINGS[key].radius*2, 2, BUILDINGS[key].radius*2);
             placementGhostMesh.visible = true;
         } else showMessage("เงินไม่พอ!");
     }
 
     function cancelPlacement() {
-        selectedBuildingId = null; placementGhostMesh.visible = false;
+        selectedBuildingId = null; 
+        placementGhostMesh.visible = false;
+        isBuildingWallDrag = false;
+        lastWallPos = null;
         document.getElementById('status-message').textContent = baseDeployed ? "ระบบปกติ" : "คลิกที่รถฐาน (MCV) เพื่อกางฐานแม่";
     }
 
@@ -1617,16 +1579,57 @@
         void el.offsetWidth; el.style.transform = 'translate(-50%, -100px)'; el.style.opacity = '0';
         setTimeout(() => el.remove(), 1500);
     }
+
+    const sharedParticleGeo = new THREE.BoxGeometry(1, 1, 1);
+    function disposeHierarchy(node) {
+        if (!node) return;
+        if (node.children) {
+            for (let i = node.children.length - 1; i >= 0; i--) disposeHierarchy(node.children[i]);
+        }
+        if (node.geometry) node.geometry.dispose();
+        if (node.material) {
+            if (Array.isArray(node.material)) node.material.forEach(m => { if (m.map) m.map.dispose(); m.dispose(); });
+            else { if (node.material.map) node.material.map.dispose(); node.material.dispose(); }
+        }
+        if (node.parent) node.parent.remove(node);
+    }
+
     function createExplosion(x,y,z,colorHex,count=10) {
         for(let i=0;i<count;i++) {
-            const mesh = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), new THREE.MeshBasicMaterial({color:colorHex}));
+            const mesh = new THREE.Mesh(sharedParticleGeo, new THREE.MeshBasicMaterial({color:colorHex}));
             mesh.position.set(x,y+2,z); scene.add(mesh);
             particles.push({ mesh, life: 30+Math.random()*20, maxLife: 50, vx: (Math.random()-0.5)*2, vy: Math.random()*2, vz: (Math.random()-0.5)*2 });
         }
     }
+
+    function createFire(x, y, z, radius) {
+        const colors = [0xff3300, 0xff6600, 0xffcc00, 0x555555]; 
+        const count = 1 + Math.floor(Math.random() * 2);
+        for(let i=0; i<count; i++) {
+            const c = colors[Math.floor(Math.random() * colors.length)];
+            const mesh = new THREE.Mesh(sharedParticleGeo, new THREE.MeshBasicMaterial({color: c}));
+            const rx = x + (Math.random() - 0.5) * radius * 1.5;
+            const rz = z + (Math.random() - 0.5) * radius * 1.5;
+            const ry = y + Math.random() * (radius * 0.5);
+            mesh.position.set(rx, ry, rz);
+            const scale = 0.5 + Math.random() * 1.5;
+            mesh.scale.set(scale, scale, scale);
+            scene.add(mesh);
+            particles.push({ 
+                mesh, 
+                life: 20 + Math.random()*20, 
+                maxLife: 40, 
+                vx: (Math.random()-0.5)*0.2, 
+                vy: 0.2 + Math.random()*0.4, 
+                vz: (Math.random()-0.5)*0.2, 
+                isFire: true 
+            });
+        }
+    }
+
     function drawLaser(x1,y1,z1,x2,y2,z2,colorHex) {
-        const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x1,y1,z1), new THREE.Vector3(x2,y2,z2)]), new THREE.LineBasicMaterial({color:colorHex, linewidth:3}));
-        scene.add(line); setTimeout(() => { scene.remove(line); line.geometry.dispose(); line.material.dispose(); }, 100);
+        const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x1,y1,z1), new THREE.Vector3(x2,y2,z2)]), new THREE.LineBasicMaterial({color:colorHex, linewidth:5}));
+        scene.add(line); setTimeout(() => { scene.remove(line); line.geometry.dispose(); line.material.dispose(); }, 150);
     }
     function playLaserSound() { if(audioCtx.state!=='suspended'){ const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sawtooth';o.frequency.setValueAtTime(880,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(110,audioCtx.currentTime+0.1);g.gain.setValueAtTime(0.2,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.01,audioCtx.currentTime+0.1);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.1); } }
     function playMissileSound() { if(audioCtx.state!=='suspended'){ const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='square';o.frequency.setValueAtTime(150,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(40,audioCtx.currentTime+1);g.gain.setValueAtTime(0.3,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.01,audioCtx.currentTime+1);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+1); } }
@@ -1645,11 +1648,15 @@
 
         for (let id in localMeshes) {
             let m = localMeshes[id].data;
-            if (m.type === 'enemy' || m.type === 'projectile') continue; 
-            if (Math.sqrt((m.x-x)**2 + (m.z-z)**2) < (m.radius + radius + 1)) return false;
+            if (m.type === 'projectile') continue; 
             
-            if (m.team === 'ENEMY' && Math.sqrt((m.x-x)**2 + (m.z-z)**2) < (m.radius + radius + 15)) return false;
-
+            // อนุญาตให้กำแพงวางเกยกันได้นิดหน่อยเพื่อให้มันเชื่อมติดกัน
+            if (selectedBuildingId === 'WALL' && m.bType === 'WALL') {
+                if (Math.sqrt((m.x-x)**2 + (m.z-z)**2) < (m.radius + radius - 0.2)) return false;
+            } else {
+                if (Math.sqrt((m.x-x)**2 + (m.z-z)**2) < (m.radius + radius + 1)) return false;
+            }
+            
             if (m.owner === currentUser.uid && m.type === 'building') {
                 myBuildingsCount++;
                 if (Math.sqrt((m.x-x)**2 + (m.z-z)**2) <= 50 + m.radius + radius) nearMyBase = true;
@@ -1664,8 +1671,25 @@
     function onPointerDown(e) {
         if (!gameStarted) return;
         if(e.button===2) { isPanning=true; hasPanned=false; panStartPos={x:e.clientX, y:e.clientY}; return; }
-        if(e.button===0) { pointerDownPos={x:e.clientX, y:e.clientY}; isDragging=false; }
+        if(e.button===0) { 
+            pointerDownPos={x:e.clientX, y:e.clientY}; 
+            isDragging=false; 
+            
+            // ลอจิกเมื่อกดเมาส์ลงและกำลังเลือกกำแพงอยู่
+            if (selectedBuildingId === 'WALL') {
+                if (placementValid && myMoney >= BUILDINGS['WALL'].cost) {
+                    isBuildingWallDrag = true;
+                    myMoney -= BUILDINGS['WALL'].cost; // ตัดเงินล่วงหน้าเพื่อความลื่นไหล
+                    sendCommand({ type: 'BUILD', bType: 'WALL', x: placementGhostMesh.position.x, z: placementGhostMesh.position.z });
+                    lastWallPos = { x: placementGhostMesh.position.x, z: placementGhostMesh.position.z };
+                    updateUI();
+                } else if (myMoney < BUILDINGS['WALL'].cost) {
+                    showMessage("เงินไม่พอ!");
+                }
+            }
+        }
     }
+    
     function onPointerMove(e) {
         if (!gameStarted) return;
         if(isPanning) {
@@ -1674,13 +1698,47 @@
             camera.translateX(-dx* (1/camera.zoom)*2.0); camera.translateY(dy* (1/camera.zoom)*2.0);
             panStartPos={x:e.clientX, y:e.clientY}; return;
         }
+        
         if(selectedBuildingId) {
             const point = getIntersectPosition(e.clientX, e.clientY);
             if(point) {
                 placementGhostMesh.position.set(point.x, point.y+1, point.z);
                 placementValid = checkPlacementValidLocal(point.x, point.z, BUILDINGS[selectedBuildingId].radius);
                 placementGhostMesh.material.color.setHex(placementValid ? 0x10b981 : 0xef4444);
-            } else placementValid = false;
+
+                // ลอจิกตอนลากเมาส์สร้างกำแพง
+                if (isBuildingWallDrag && selectedBuildingId === 'WALL') {
+                    if (lastWallPos) {
+                        const dist = Math.sqrt((point.x - lastWallPos.x)**2 + (point.z - lastWallPos.z)**2);
+                        const wallSpacing = BUILDINGS['WALL'].radius * 2; // ระยะห่างเพื่อให้กำแพงต่อกันพอดี
+                        
+                        if (dist >= wallSpacing) {
+                            // คำนวณหาจำนวนกำแพงที่ต้องสร้างในกรณีที่ลากเมาส์เร็วเกินไป
+                            const numWalls = Math.floor(dist / wallSpacing);
+                            const dx = (point.x - lastWallPos.x) / dist;
+                            const dz = (point.z - lastWallPos.z) / dist;
+                            
+                            for (let i = 1; i <= numWalls; i++) {
+                                const nextX = lastWallPos.x + dx * wallSpacing * i;
+                                const nextZ = lastWallPos.z + dz * wallSpacing * i;
+                                
+                                const isValid = checkPlacementValidLocal(nextX, nextZ, BUILDINGS['WALL'].radius);
+                                if (isValid && myMoney >= BUILDINGS['WALL'].cost) {
+                                    myMoney -= BUILDINGS['WALL'].cost; 
+                                    sendCommand({ type: 'BUILD', bType: 'WALL', x: nextX, z: nextZ });
+                                    lastWallPos = { x: nextX, z: nextZ };
+                                    updateUI();
+                                } else {
+                                    if (myMoney < BUILDINGS['WALL'].cost) showMessage("เงินไม่พอ!");
+                                    break; // หยุดสร้างถ้าวางไม่ได้หรือเงินหมด
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                placementValid = false;
+            }
         } else if(pointerDownPos) {
             const dx=e.clientX-pointerDownPos.x, dy=e.clientY-pointerDownPos.y;
             if(Math.sqrt(dx*dx+dy*dy)>10) {
@@ -1702,7 +1760,7 @@
             selectedTankIds=[];
             Object.keys(localMeshes).forEach(id => {
                 const m = localMeshes[id];
-                if (m.data.owner === currentUser.uid && (m.data.type === 'tank' || m.data.type === 'missile_tank')) {
+                if (m.data.owner === currentUser.uid && (m.data.type === 'tank' || m.data.type === 'missile_tank' || m.data.type === 'soldier')) {
                     const p = m.mesh.position.clone(); p.project(camera);
                     const sx = (p.x+1)*window.innerWidth/2, sy = -(p.y-1)*window.innerHeight/2;
                     if(sx>=rect.left && sx<=rect.right && sy>=rect.top && sy<=rect.bottom) selectedTankIds.push(id); 
@@ -1714,6 +1772,13 @@
         pointerDownPos=null;
 
         if(selectedBuildingId) {
+            if (selectedBuildingId === 'WALL') {
+                isBuildingWallDrag = false;
+                lastWallPos = null;
+                // ปล่อยให้กำแพงยังถูกเลือกอยู่ เพื่อลากสร้างเส้นอื่นต่อได้ (คลิกขวาเพื่อยกเลิกเหมือนเดิม)
+                return; 
+            }
+
             if(placementValid) {
                 sendCommand({ type: 'BUILD', bType: selectedBuildingId, x: placementGhostMesh.position.x, z: placementGhostMesh.position.z });
                 cancelPlacement();
@@ -1739,7 +1804,7 @@
                 return;
             }
 
-            if (clickedEnt.type === 'tank' || clickedEnt.type === 'missile_tank') {
+            if (clickedEnt.type === 'tank' || clickedEnt.type === 'missile_tank' || clickedEnt.type === 'soldier') {
                 selectedTankIds = [clickedEnt.id];
                 deselectEntity(); return;
             } else {
@@ -1748,9 +1813,18 @@
                 document.getElementById('sell-price').textContent = Math.floor(BUILDINGS[clickedEnt.bType].cost/2);
                 
                 const pBtn = document.getElementById('produce-btn');
-                if(clickedEnt.bType==='MISSILE_FACTORY') { pBtn.style.display='inline-block'; pBtn.innerHTML='<i class="fas fa-rocket mr-2"></i>สร้างรถ ($1000)'; }
-                else if(clickedEnt.bType==='WAR_FACTORY') { pBtn.style.display='inline-block'; pBtn.innerHTML='<i class="fas fa-truck-monster mr-2"></i>สร้างรถ ($500)'; }
-                else pBtn.style.display='none';
+                if(clickedEnt.bType==='MISSILE_FACTORY') { 
+                    pBtn.style.display='inline-block'; 
+                    pBtn.innerHTML='<i class="fas fa-rocket mr-2"></i>สร้างรถ ($1000)'; 
+                } else if(clickedEnt.bType==='WAR_FACTORY') { 
+                    pBtn.style.display='inline-block'; 
+                    pBtn.innerHTML='<i class="fas fa-truck-monster mr-2"></i>สร้างรถ ($500)'; 
+                } else if(clickedEnt.bType==='BARRACKS') {
+                    pBtn.style.display='inline-block'; 
+                    pBtn.innerHTML='<i class="fas fa-user-shield mr-2"></i>สร้างทหาร ($50)'; 
+                } else {
+                    pBtn.style.display='none';
+                }
                 
                 selectedEntityId = clickedEnt.id;
                 selectedTankIds=[]; return;
@@ -1802,14 +1876,13 @@
             
             const needsRecreate = localMeshes[id] && (localMeshes[id].data.type !== sData.type || localMeshes[id].data.bType !== sData.bType);
             if (needsRecreate) {
-                entitiesGroup.remove(localMeshes[id].mesh);
+                disposeHierarchy(localMeshes[id].mesh);
                 delete localMeshes[id];
             }
 
             if (!localMeshes[id]) {
                 let mesh;
                 const safeTeam = sData.team || 'A';
-                const isEnemyTeam = safeTeam === 'ENEMY';
                 
                 if (sData.type === 'mcv') {
                     mesh = createMCVMesh(safeTeam);
@@ -1818,16 +1891,16 @@
                     const nameSprite = createTextSprite(`ผู้บัญชาการ: ${pname}`, '#' + teamColor.toString(16).padStart(6, '0'));
                     nameSprite.position.set(0, 16, 0); 
                     mesh.add(nameSprite);
-                } else if (sData.type === 'building' || sData.type === 'enemy_building' || sData.type === 'enemy_base') {
-                    mesh = createBuildingMesh(sData.bType, safeTeam, isEnemyTeam);
-                    if (sData.bType === 'BASE' && !isEnemyTeam) {
+                } else if (sData.type === 'building') {
+                    mesh = createBuildingMesh(sData.bType, safeTeam);
+                    if (sData.bType === 'BASE') {
                         const pname = latestState.players?.[sData.owner]?.name || "Commander";
                         const teamColor = TEAM_COLORS[safeTeam] || 0xffffff;
                         const nameSprite = createTextSprite(`ผู้บัญชาการ: ${pname}`, '#' + teamColor.toString(16).padStart(6, '0'));
-                        nameSprite.position.set(0, 26, 0); mesh.add(nameSprite);
+                        nameSprite.position.set(0, 36, 0); mesh.add(nameSprite);
                     }
-                } else if (sData.type === 'enemy') {
-                    mesh = createEnemyMesh(sData.scale || 1, sData.maxHp);
+                } else if (sData.type === 'soldier') {
+                    mesh = createSoldierMesh(safeTeam);
                 } else {
                     mesh = createTankMesh(sData.type === 'missile_tank' ? 'missile' : 'normal', safeTeam);
                 }
@@ -1846,7 +1919,7 @@
                 m.position.lerp(new THREE.Vector3(sData.x, sData.y, sData.z), 0.3);
                 
                 if (sData.rotationY !== undefined) {
-                    if (sData.type === 'tank' || sData.type === 'missile_tank' || sData.type === 'enemy') {
+                    if (sData.type === 'tank' || sData.type === 'missile_tank' || sData.type === 'soldier') {
                         let rotDiff = sData.rotationY - m.rotation.y;
                         while(rotDiff > Math.PI) rotDiff -= Math.PI*2; while(rotDiff < -Math.PI) rotDiff += Math.PI*2;
                         m.rotation.y += rotDiff * 0.2;
@@ -1854,17 +1927,47 @@
                     else if (m.userData.head) m.userData.head.rotation.y = sData.rotationY;
                 }
 
-                if (sData.type === 'enemy' && m.userData.legs) {
-                    m.userData.legs.forEach((leg, idx) => {
-                        const offset = idx % 2 === 0 ? 0 : Math.PI;
-                        leg.rotation.x = Math.sin(localFrameCount * 0.2 + offset) * 0.5;
+                // ควบคุมการแสดงผลจรวดบนป้อมปืน (ซ่อนลูกที่ถูกยิงออกไปแล้ว)
+                if (sData.bType === 'TURRET' && m.userData.rockets) {
+                    let currentAmmo = sData.ammo !== undefined ? sData.ammo : 6;
+                    m.userData.rockets.forEach((rocket, idx) => {
+                        rocket.visible = (idx < currentAmmo);
                     });
                 }
-                
+
                 let isPowerOk = myPowerProd >= myPowerCons;
+
+                // อนิเมชันแสงและวงแหวนของป้อมเลเซอร์
+                if (sData.bType === 'LASER_TURRET' && m.userData.laserCore) {
+                    m.userData.laserCore.material.opacity = isPowerOk ? 0.7 + Math.sin(localFrameCount*0.1)*0.3 : 0.2;
+                    m.userData.laserCore.material.transparent = true;
+                    if (m.userData.laserRing) {
+                        m.userData.laserRing.rotation.x += isPowerOk ? 0.05 : 0;
+                        m.userData.laserRing.rotation.y += isPowerOk ? 0.02 : 0;
+                    }
+                }
+
+                if (m.userData.propeller && sData.hp > 0) {
+                    m.userData.propeller.rotation.y += 0.2;
+                }
+                
+                if (sData.bType === 'POWER_PLANT') {
+                    if (m.userData.fan && sData.hp > 0 && isPowerOk) {
+                        m.userData.fan.rotation.z -= 0.15;
+                    }
+                }
+
+                const isBuildingOrBase = sData.type === 'building' || sData.type === 'mcv';
+                if (isBuildingOrBase && sData.hp > 0 && sData.hp < sData.maxHp && sData.bType !== 'WALL') {
+                    let damageRatio = 1 - (sData.hp / sData.maxHp);
+                    let fireChance = Math.max(2, Math.floor(15 - (damageRatio * 10)));
+                    if (localFrameCount % fireChance === 0) {
+                        createFire(sData.x, sData.y + 2, sData.z, sData.radius || 8);
+                    }
+                }
+                
                 if ((sData.bType === 'REFINERY' || sData.bType === 'POWER_PLANT') && m.userData.chimneyTops) {
-                    let isWorking = sData.team === 'ENEMY' ? true : isPowerOk;
-                    if (localFrameCount % 10 === 0 && sData.hp > 0 && isWorking) {
+                    if (localFrameCount % 10 === 0 && sData.hp > 0 && isPowerOk) {
                         m.userData.chimneyTops.forEach(top => {
                             let worldPos = new THREE.Vector3();
                             if(top.getWorldPosition) top.getWorldPosition(worldPos);
@@ -1875,8 +1978,7 @@
                 }
 
                 if (sData.bType === 'POWER_PLANT' && m.userData.elecCore) {
-                    let isWorking = sData.team === 'ENEMY' ? true : isPowerOk;
-                    if (sData.hp > 0 && isWorking) {
+                    if (sData.hp > 0 && isPowerOk) {
                         m.userData.elecCore.visible = true;
                         m.userData.elecCore.rotation.y += 0.05;
                         m.userData.elecCore.rotation.x += 0.02;
@@ -1894,7 +1996,7 @@
         
         Object.keys(localMeshes).forEach(id => {
             if (!sEnts[id]) {
-                entitiesGroup.remove(localMeshes[id].mesh); delete localMeshes[id];
+                disposeHierarchy(localMeshes[id].mesh); delete localMeshes[id];
                 if (selectedEntityId === id) deselectEntity();
                 selectedTankIds = selectedTankIds.filter(t => t !== id);
             }
@@ -1905,19 +2007,38 @@
             const p = sProjs[id];
             if (!localProjMeshes[id]) {
                 const mg = new THREE.Group();
-                const b = new THREE.Mesh(new THREE.CylinderGeometry(1,1,10,16), new THREE.MeshLambertMaterial({color:0xf3f4f6})); b.rotation.x=Math.PI/2; mg.add(b);
-                const t = new THREE.Mesh(new THREE.ConeGeometry(1,2,16), new THREE.MeshLambertMaterial({color:0xef4444})); t.position.z=6; t.rotation.x=Math.PI/2; mg.add(t);
+                const b = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 15, 16), new THREE.MeshLambertMaterial({color:0xf3f4f6})); 
+                b.rotation.x = Math.PI / 2; 
+                mg.add(b);
+                const t = new THREE.Mesh(new THREE.ConeGeometry(1.5, 3, 16), new THREE.MeshLambertMaterial({color:0xef4444})); 
+                t.position.z = -9; 
+                t.rotation.x = -Math.PI / 2; 
+                mg.add(t);
                 entitiesGroup.add(mg); localProjMeshes[id] = mg;
             }
             const pm = localProjMeshes[id];
             const target = sEnts[p.targetId];
             if (target) {
-                let nx = p.startX+(target.x-p.startX)*p.progress, nz = p.startZ+(target.z-p.startZ)*p.progress, ny = p.startY+((target.y+2)-p.startY)*p.progress + Math.sin(p.progress*Math.PI)*p.arcHeight;
-                pm.position.set(nx,ny,nz); pm.lookAt(nx,ny,nz);
+                let dx = target.x - p.startX;
+                let dz = target.z - p.startZ;
+                let targetY = target.y + 4; 
+                let dy = targetY - p.startY;
+                
+                let nx = p.startX + dx * p.progress;
+                let nz = p.startZ + dz * p.progress;
+                let ny = p.startY + dy * p.progress + Math.sin(p.progress * Math.PI) * p.arcHeight;
+                
+                pm.position.set(nx, ny, nz);
+                
+                let vx = dx;
+                let vz = dz;
+                let vy = dy + Math.cos(p.progress * Math.PI) * Math.PI * p.arcHeight;
+                
+                pm.lookAt(nx + vx, ny + vy, nz + vz);
             }
         });
         Object.keys(localProjMeshes).forEach(id => {
-            if (!sProjs[id]) { entitiesGroup.remove(localProjMeshes[id]); delete localProjMeshes[id]; }
+            if (!sProjs[id]) { disposeHierarchy(localProjMeshes[id]); delete localProjMeshes[id]; }
         });
     }
 
@@ -1931,8 +2052,12 @@
 
         for(let i=particles.length-1; i>=0; i--) {
             let p=particles[i]; p.life--;
-            if(p.life<=0) { scene.remove(p.mesh); p.mesh.geometry.dispose(); p.mesh.material.dispose(); particles.splice(i,1); }
-            else { p.mesh.position.x+=p.vx; p.mesh.position.y+=p.vy; p.mesh.position.z+=p.vz; p.vy-=0.1; p.mesh.scale.multiplyScalar(0.95); }
+            if(p.life<=0) { scene.remove(p.mesh); p.mesh.material.dispose(); particles.splice(i,1); }
+            else { 
+                p.mesh.position.x+=p.vx; p.mesh.position.y+=p.vy; p.mesh.position.z+=p.vz; 
+                if (!p.isFire) p.vy-=0.1; 
+                p.mesh.scale.multiplyScalar(p.isFire ? 0.96 : 0.95); 
+            }
         }
         
         updateHealthBars();
